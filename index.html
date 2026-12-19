@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="gece">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Deneme Sayacı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<style>
+:root{--bg1:#0b1020;--bg2:#222a6b;--bg3:#0b1020;--ink:#eef0ff;--mute:#9aa0c7;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--accent:#8b9bff;--ph:#8b9bff;color-scheme:dark}
+[data-theme=orman]{--bg1:#07140f;--bg2:#146b48;--bg3:#07140f;--accent:#6ee7a8;--mute:#8fb5a2}
+[data-theme=gunbatimi]{--bg1:#1d0d1f;--bg2:#8a2846;--bg3:#220d1c;--accent:#ff9f6b;--mute:#c8a0b0}
+[data-theme=okyanus]{--bg1:#04131c;--bg2:#0e6585;--bg3:#04131c;--accent:#4cd3ff;--mute:#8fb9c9}
+[data-theme=kagit]{--bg1:#f4f6fb;--bg2:#cfdcff;--bg3:#f4f6fb;--ink:#14213d;--mute:#5b6785;--card:rgba(20,33,61,.06);--line:rgba(20,33,61,.16);--accent:#3b5bdb;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg1);color:var(--ink);font-family:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:hidden;transition:background .4s}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 40% at 25% 20%,var(--bg2),transparent 70%),radial-gradient(45% 45% at 80% 85%,var(--bg2),transparent 70%),var(--bg3);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,3%,0) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}*{transition:none!important}}
+main{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 18px 28px;gap:22px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.05rem;font-weight:600;margin:0;letter-spacing:.01em}
+.icon{background:var(--card);border:1px solid var(--line);color:var(--ink);width:44px;height:44px;border-radius:14px;font:inherit;font-size:1.1rem;cursor:pointer}
+.row{display:flex;gap:8px}
+.steps{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;position:relative;overflow:hidden}
+.step b{display:block;font-size:.95rem}.step span{font-size:.78rem;color:var(--mute)}
+.step i{position:absolute;left:0;bottom:0;height:3px;background:var(--ph);width:0}
+.step.on{border-color:var(--ph);box-shadow:0 0 0 1px var(--ph) inset}
+.step.done{opacity:.55}
+.dial{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center;margin:4px 0}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:9;stroke-linecap:round}
+.track{stroke:var(--line)}
+.bar{stroke:var(--ph);transition:stroke .4s}
+.mid{text-align:center}
+.mid .lbl{font-size:1rem;color:var(--mute);margin-bottom:6px}
+.time{font-size:clamp(3rem,15vw,4.8rem);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.mid .sub{font-size:.82rem;color:var(--mute);margin-top:10px}
+.ctrl{display:flex;gap:12px;width:100%;max-width:420px}
+.btn{flex:1;min-height:56px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:1rem;cursor:pointer}
+.btn.main{flex:2;background:var(--ph);border-color:transparent;color:#071018;transition:background .4s}
+button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var(--ph);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg1);padding:12px 18px;border-radius:14px;font-size:.9rem;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.panel{background:var(--bg1);color:var(--ink);border:1px solid var(--line);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.panel h2{margin:0 0 14px;font-size:1.1rem;display:flex;justify-content:space-between;align-items:center}
+.f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:.95rem}
+.f small{display:block;color:var(--mute);font-size:.78rem}
+.f input[type=number]{width:84px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:center;font-size:1rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mute);font:inherit;padding:10px 12px;cursor:pointer;font-size:.85rem}
+.seg button.on{background:var(--accent);color:#071018}
+.tg{position:relative;width:52px;height:30px;flex:none}
+.tg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.tg u{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s}
+.tg u::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+u{background:var(--accent)}.tg input:checked+u::after{transform:translateX(22px)}
+.tg input:focus-visible+u{outline:3px solid var(--accent);outline-offset:2px}
+.sws{display:flex;gap:10px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent)}
+.mus{width:100%;max-width:420px}
+.mus iframe{width:100%;height:152px;border:0;border-radius:14px;display:block;margin-bottom:8px}
+.mus .btn{width:100%;min-height:48px;flex:none}
+.mbox input[type=text]{width:100%;height:44px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 12px;font-size:.85rem}
+.mbox{padding:12px 0;border-top:1px solid var(--line);font-size:.95rem}
+.mbox small{display:block;color:var(--mute);font-size:.78rem}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Deneme oturumu</h1>
+    <div class="row">
+      <button class="icon" id="fs" aria-label="Tam ekran">⛶</button>
+      <button class="icon" id="gear" aria-label="Ayarlar">⚙</button>
+    </div>
+  </header>
+  <div class="steps" id="steps"></div>
+  <div class="dial">
+    <svg viewBox="0 0 260 260"><circle class="track" cx="130" cy="130" r="118"/><circle class="bar" id="bar" cx="130" cy="130" r="118" stroke-dasharray="741.4" stroke-dashoffset="0"/></svg>
+    <div class="mid"><div class="lbl" id="lbl">Sözel</div><div class="time" id="time">75:00</div><div class="sub" id="sub"></div></div>
+  </div>
+  <div class="ctrl">
+    <button class="btn" id="reset">Sıfırla</button>
+    <button class="btn main" id="go">Başlat</button>
+    <button class="btn" id="skip">Atla</button>
+  </div>
+  <div class="mus"><button class="btn" id="musadd">Müzik ekle</button>
+    <div id="musbox" hidden><iframe id="musfr" title="Spotify oynatıcı" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><button class="btn" id="musbig">Listeyi büyüt</button></div></div>
+</main>
+
+<div class="sheet" id="sheet"><div class="panel" role="dialog" aria-label="Ayarlar">
+  <h2>Ayarlar <button class="icon" id="close" aria-label="Kapat">✕</button></h2>
+  <div class="f"><span>Sözel süresi<small>dakika</small></span><input type="number" id="v" min="1" max="300" inputmode="numeric"></div>
+  <div class="f"><span>Sayısal süresi<small>dakika</small></span><input type="number" id="n" min="1" max="300" inputmode="numeric"></div>
+  <div class="f"><span>Mola süresi<small>dakika</small></span><input type="number" id="b" min="1" max="120" inputmode="numeric"></div>
+  <div class="f"><span>Sıra</span><div class="seg" id="order"><button data-o="vn">Sözel → Sayısal</button><button data-o="nv">Sayısal → Sözel</button></div></div>
+  <div class="f"><span>Mola olsun</span><label class="tg"><input type="checkbox" id="brk"><u></u></label></div>
+  <div class="f"><span>Açılınca otomatik başlat</span><label class="tg"><input type="checkbox" id="auto"><u></u></label></div>
+  <div class="f"><span>Ses<small>geçişlerde ve son 10 / 5 dakikada</small></span><label class="tg"><input type="checkbox" id="sound"><u></u></label></div>
+  <div class="f"><span>Titreşim</span><label class="tg"><input type="checkbox" id="vib"><u></u></label></div>
+  <div class="f"><span>Ekran açık kalsın</span><label class="tg"><input type="checkbox" id="wake"><u></u></label></div>
+  <div class="f"><span>Arka plan</span><div class="sws" id="sws"></div></div>
+  <div class="mbox"><span>Müzik<small>Spotify'da çalma listesi veya albüm aç, Paylaş, Bağlantıyı kopyala. Buraya yapıştır. Boş bırakırsan oynatıcı kalkar.</small></span>
+    <input type="text" id="mlink" placeholder="https://open.spotify.com/playlist/..." autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var THEMES=[['gece','#222a6b'],['orman','#146b48'],['gunbatimi','#8a2846'],['okyanus','#0e6585'],['kagit','#cfdcff']];
+var DEF={v:75,n:80,b:15,order:'vn',brk:true,auto:true,sound:true,vib:true,wake:true,theme:null};
+var S=Object.assign({},DEF);
+try{var raw=localStorage.getItem('deneme-ayar');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+if(!S.theme)S.theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'kagit':'gece';
+function save(){try{localStorage.setItem('deneme-ayar',JSON.stringify(S))}catch(e){}}
+
+var P=[],idx=0,running=false,done=false,endAt=0,left=0,warned={},wl=null,ac=null,tt;
+function build(){
+  var a={name:'Sözel',min:S.v,ex:1},c={name:'Sayısal',min:S.n,ex:1},m={name:'Mola',min:S.b,ex:0};
+  var f=S.order==='vn'?[a,c]:[c,a];
+  P=S.brk?[f[0],m,f[1]]:f;
+}
+function reset(){build();idx=0;running=false;done=false;left=P[0].min*60000;warned={};release();draw()}
+function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(n,f){
+  if(S.vib&&navigator.vibrate){try{navigator.vibrate(n>1?[200,100,200,100,300]:200)}catch(e){}}
+  if(!S.sound||!ac)return;
+  for(var i=0;i<n;i++){try{var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.28;
+    o.frequency.value=f||880;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.25)}catch(e){}}
+}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('show')},3500)}
+function hold(){if(S.wake&&navigator.wakeLock&&!wl){navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){})}}
+function release(){if(wl){try{wl.release()}catch(e){}wl=null}}
+function start(){if(running||done)return;audio();running=true;endAt=Date.now()+left;hold();draw()}
+function pause(){if(!running)return;left=endAt-Date.now();running=false;release();draw()}
+function advance(silent){
+  idx++;warned={};
+  if(idx>=P.length){done=true;running=false;left=0;release();if(!silent)beep(3,660);toast('Oturum bitti. Emeğine sağlık!');draw();return}
+  left=P[idx].min*60000;if(running)endAt=Date.now()+left;
+  if(!silent){beep(2,P[idx].ex?880:520);toast(P[idx].ex?P[idx].name+' başladı':'Mola başladı')}
+  draw();
+}
+function tick(){
+  if(running){left=endAt-Date.now();
+    if(left<=0){advance(false);return}
+    if(P[idx].ex){[10,5].forEach(function(k){if(left<=k*60000&&!warned[k]&&P[idx].min>k){warned[k]=1;beep(1,700);toast('Son '+k+' dakika')}})}
+  }
+  draw();
+}
+function draw(){
+  var p=P[idx]||P[P.length-1],brk=!p.ex&&!done;
+  document.documentElement.style.setProperty('--ph',brk?'#fbbf24':'var(--accent)');
+  $('lbl').textContent=done?'Bitti':p.name;
+  $('time').textContent=done?'00:00':mmss(left);
+  var total=left;for(var i=idx+1;i<P.length;i++)total+=P[i].min*60000;
+  $('sub').textContent=done?'':'Toplam kalan '+mmss(total);
+  var frac=done?1:1-(left/(p.min*60000));
+  $('bar').style.strokeDashoffset=(741.4*(1-Math.min(1,Math.max(0,frac)))).toFixed(1);
+  var h='';P.forEach(function(x,i){var c=done||i<idx?'done':(i===idx?'on':'');
+    var w=done||i<idx?100:(i===idx?frac*100:0);
+    h+='<div class="step '+c+'"><b>'+x.name+'</b><span>'+x.min+' dk</span><i style="width:'+w.toFixed(1)+'%"></i></div>'});
+  $('steps').innerHTML=h;
+  $('go').textContent=done?'Yeniden':(running?'Duraklat':(left<P[idx].min*60000?'Devam et':'Başlat'));
+  $('skip').disabled=done;
+  document.title=done?'Bitti':mmss(left)+' · '+p.name;
+}
+$('go').onclick=function(){audio();if(done){reset();start()}else if(running)pause();else start()};
+$('reset').onclick=function(){reset()};
+$('skip').onclick=function(){if(!done)advance(true)};
+document.addEventListener('keydown',function(e){if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('go').click()}});
+document.addEventListener('pointerdown',audio,{once:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&running)hold()});
+$('fs').onclick=function(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){toast('Tam ekran bu tarayıcıda desteklenmiyor')}};
+
+/* ayarlar */
+function applyTheme(){document.documentElement.dataset.theme=S.theme;
+  document.querySelectorAll('.sw').forEach(function(b){b.classList.toggle('on',b.dataset.t===S.theme)})}
+THEMES.forEach(function(t){var b=document.createElement('button');b.className='sw';b.dataset.t=t[0];b.setAttribute('aria-label',t[0]);
+  b.style.background='linear-gradient(135deg,'+t[1]+',#0b1020)';if(t[0]==='kagit')b.style.background='linear-gradient(135deg,#fff,'+t[1]+')';
+  b.onclick=function(){S.theme=t[0];applyTheme();save()};$('sws').appendChild(b)});
+function fill(){$('mlink').value=S.mlink||'';['v','n','b'].forEach(function(k){$(k).value=S[k]});
+  ['brk','auto','sound','vib','wake'].forEach(function(k){$(k).checked=!!S[k]});
+  document.querySelectorAll('#order button').forEach(function(b){b.classList.toggle('on',b.dataset.o===S.order)})}
+['v','n','b'].forEach(function(k){$(k).onchange=function(){var x=parseInt($(k).value,10);if(!(x>0))x=DEF[k];S[k]=Math.min(300,x);$(k).value=S[k];save();reset()}});
+['brk','auto','sound','vib','wake'].forEach(function(k){$(k).onchange=function(){S[k]=$(k).checked;save();if(k==='brk')reset();if(k==='wake'){running&&S.wake?hold():release()}}});
+document.querySelectorAll('#order button').forEach(function(b){b.onclick=function(){S.order=b.dataset.o;save();fill();reset()}});
+$('gear').onclick=function(){fill();$('sheet').classList.add('open')};
+$('close').onclick=function(){$('sheet').classList.remove('open')};
+$('sheet').onclick=function(e){if(e.target===$('sheet'))$('sheet').classList.remove('open')};
+
+
+/* muzik */
+var musCur='',musBig=false;
+function musUrl(t){
+  var m=/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(playlist|album|track|artist|episode|show)[\/:]([A-Za-z0-9]+)/.exec(t||'');
+  return m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator':'';
+}
+function musSet(t,quiet){
+  var u=musUrl(t);
+  if(t&&!u){if(!quiet)toast('Bu bir Spotify bağlantısı değil');return false}
+  $('musbox').hidden=!u;$('musadd').hidden=!!u;
+  if(u!==musCur){musCur=u;$('musfr').src=u||'about:blank'}
+  return true;
+}
+$('mlink').oninput=function(){var t=$('mlink').value.trim();if(musSet(t,false)){S.mlink=t;save()}};
+$('musadd').onclick=function(){fill();$('sheet').classList.add('open');setTimeout(function(){$('mlink').focus()},50)};
+$('musbig').onclick=function(){musBig=!musBig;$('musfr').style.height=musBig?'352px':'152px';$('musbig').textContent=musBig?'Listeyi küçült':'Listeyi büyüt'};
+
+applyTheme();reset();setInterval(tick,250);
+$('mlink').value=S.mlink||'';musSet(S.mlink||'',true);
+if(S.auto){start();toast('Oturum otomatik başladı')}
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
